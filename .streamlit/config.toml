@@ -1,0 +1,11 @@
+[client]
+toolbarMode = "viewer"
+
+[theme]
+primaryColor="#735d00"
+backgroundColor="#231700"
+secondaryBackgroundColor="#000000"
+textColor="#fff4e2"
+
+[runner]
+fastReruns = true
