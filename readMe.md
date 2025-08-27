@@ -56,5 +56,3 @@ Em seguida, siga as instruções na interface web para fazer upload dos seus dad
 ## Aviso
 
 Esta ferramenta foi desenvolvida para estudo acadêmico, incluindo trabalho de conclusão de curso e projeto de iniciação científica.
-
-[Versão em Inglês](ReadMe_en.md)

@@ -12,12 +12,12 @@ def calculate_accuracy(model_answers: list[modelAnswer], correct_df: pd.DataFram
 
 	for model in model_answers:
 		results, _ = model.get_case_responses()
-		print(results)
+		#print(results)
 		for prompt in results.columns[1:]:
 			y_true = correct_df['Classificacao_Correta'].values
 			y_pred = results[prompt].values
 
-			print(y_true, y_pred)
+			#print(y_true, y_pred)
 
 			accuracy = accuracy_score(y_true, y_pred)
 			

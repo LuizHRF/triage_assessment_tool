@@ -73,7 +73,7 @@ with col1:
         modelos.extend(get_ollama_models())
     except Exception as e:
         st.error(f"Erro ao obter modelos: {e}")
-    modelo = st.selectbox("Selecione o modelo", options=modelos, disabled=st.session_state.get("lock_inputs", False))
+    modelo = st.selectbox("Selecione o modelo", options=modelos, disabled=st.session_state.get("lock_inputs", False), help="Selecione o LLM a ser utilizado nos testes.")
 
 #---------------------------------------------------------------------
 
@@ -82,17 +82,17 @@ with col2:
     prompts_db = prompt_interface.read_all()
     for x in prompts_db:
         prompts.append((x[0], x[1]))
-    prompt = st.selectbox("Selecione o prompt", options=prompts, format_func= lambda p: p[1], disabled=st.session_state.get("lock_inputs", False))
+    prompt = st.selectbox("Selecione o prompt", options=prompts, format_func= lambda p: p[1], disabled=st.session_state.get("lock_inputs", False), help="Selecione o prompt a ser utilizado nos testes.")
 
 #---------------------------------------------------------------------
 
 with col3:
-        validation_n = st.number_input("Número de validação", min_value=1, value=1, max_value=20, disabled=st.session_state.get("lock_inputs", False))
+        validation_n = st.number_input("Número de validação", min_value=1, value=1, max_value=20, disabled=st.session_state.get("lock_inputs", False), help="Selecione o número de validação cruzada para os testes. Isto é, quantas vezes cada caso deve ser testado (A 'moda' das respostas será considerada a resposta final).")
 
 #=====================================================================
 
 if data is not None:
-    slices = st.slider("Selecione o intervalo de linhas", 0, len(data) - 1, (0, len(data) - 1), disabled=st.session_state.get("lock_inputs", False))
+    slices = st.slider("Selecione o intervalo de linhas", 0, len(data) - 1, (0, len(data) - 1), disabled=st.session_state.get("lock_inputs", False), help="Selecione o intervalo de linhas da tabela de informações dos pacientes para processar. Útil para testar com um subconjunto dos dados.")
 #---------------------------------------------------------------------
 
 model_results = None
@@ -109,28 +109,32 @@ if start_button:
 
     st.session_state['lock_inputs'] = True
 
-    status_text = st.subheader("Inicializando")
-    progress_bar = st.progress(0)
-    if progress_bar.progress != 100:
-        st.write("Não saia desta tela!")
+    text = "NÃO SAIA DESTA TELA! - Clique para acompanhar o andamento"
+    with st.status(text):
 
-    data, correct_answers = process_csv_table(data, slices=slices)
-    
-    test_cases_prompts = merge_information(prompt_interface=prompt_interface,
-                                       test_cases_df=data,
-                                       prompts_to_use=prompt[0])
+        status_text = st.subheader("Inicializando")
+        progress_bar = st.progress(0)
+        if progress_bar.progress == 100:
+            text = "Finalizado!"
 
-    query_models.progress_callback = my_progress_callback
+        data, correct_answers = process_csv_table(data, slices=slices)
+        st.session_state['correct_answers'] = correct_answers[["ID", "Classificacao_Correta"]]
 
-    model_results = query_models(test_cases_prompts,
-                                  validation=validation_n,
-                                  model=modelo,
-                                  verbose=4 
-                                  )
+        test_cases_prompts = merge_information(prompt_interface=prompt_interface,
+                                        test_cases_df=data,
+                                        prompts_to_use=prompt[0])
 
-    final_statistics = calculate_accuracy(model_results, correct_answers)
+        query_models.progress_callback = my_progress_callback
 
-    st.write("Estatísticas Finais:")
+        model_results = query_models(test_cases_prompts,
+                                    validation=validation_n,
+                                    model=modelo,
+                                    verbose=4 
+                                    )
+
+        final_statistics = calculate_accuracy(model_results, correct_answers)
+
+    st.header("Estatísticas Finais:")
     st.dataframe(final_statistics)
 
     st.session_state['final_statistics'] = final_statistics
@@ -140,8 +144,8 @@ if start_button:
 if st.session_state['has_results'] and start_button == False:
 
     final_statistics = st.session_state['final_statistics']
-    status_text= st.subheader("Processo concluído!")
-    progress_bar =st.progress(100)
-    st.write("Estatísticas Finais:")
+    # status_text= st.subheader("Processo concluído!")
+    # progress_bar =st.progress(100)
+    st.header("Estatísticas Finais:")
     st.dataframe(final_statistics)
     

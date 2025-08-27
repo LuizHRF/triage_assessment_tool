@@ -43,7 +43,7 @@ class modelAnswer:
                     print(f"      Explanation: {resp['explanation']}")
 
     def build_responses_df(self):   
-        
+
         dfs = []
 
         ids = []
@@ -68,21 +68,31 @@ class modelAnswer:
             dfs.append(pd.DataFrame(data=data, columns=columns))
         return pd.concat(dfs, ignore_index=False, axis=1)
 
-    def get_case_responses(self):
+    def get_case_responses(self, correct_answers: pd.DataFrame = None):
         results = self.build_responses_df()
         ids = results['ID']
         results.drop(columns=['ID'], inplace=True)
         prompt_results =[]
+
         for i in range(self.prompts_used):
             prompt_answers = results.iloc[:, i*self.validation:i*self.validation+self.validation]
             prompt_name = prompt_answers.columns[0][:-4]
             prompt_answers[f"{prompt_name}(moda)"] = prompt_answers.mode(axis=1)[0]
             ids = pd.concat([ids, prompt_answers[f"{prompt_name}(moda)"]], axis=1)
             results_mode= pd.concat([ids["ID"], prompt_answers], axis=1)
+
+            if correct_answers is not None:
+                results_mode = pd.merge(results_mode, correct_answers, on="ID", how="left")
+
             prompt_results.append(results_mode)
         return ids, prompt_results
     
     def get_cases_responses_with_mode(self):
         a = self.build_responses_df()
-        b = self.get_case_responses()
+        b, c = self.get_case_responses()
         return pd.concat([a.iloc[:, 0], b.iloc[:, 1:], a.iloc[:, 1:]], axis=1)
+    
+    def get_an_explanation(self, prompt, case_id, answer):
+        for resp in self.responses[prompt][case_id]:
+            if resp['answer'] == answer:
+                return resp['explanation']
