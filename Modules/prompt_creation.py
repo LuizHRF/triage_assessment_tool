@@ -8,7 +8,6 @@ def merge_information(prompt_interface: PromptInterface,
                       ) -> pd.DataFrame:
     """
     Recovers all prompts from the database using PromptInterface and associates them with test case information.
-    Adittionally, adds answering rules
 
     Args:
         prompt_interface (PromptInterface): An instance to interact with the prompt database.
@@ -24,10 +23,6 @@ def merge_information(prompt_interface: PromptInterface,
         prompts = prompt_interface.read_one_df(prompts_to_use)
         print(prompts)
 
-    rules = """Com base nessas informações, qual é a cor de atendimento do paciente?
- Não utilize emojis ou outros caracteres na resposta e escreva a explicação em texto corrido.
- Responda no formato json: {"resposta": "r", "explicacao": "e"}"""
-
     case_ids = test_cases_df["ID"]
     test_cases_df = test_cases_df.drop(columns=["ID"])
 
@@ -37,8 +32,17 @@ def merge_information(prompt_interface: PromptInterface,
         prompt_col = f"prompt_{prompt_row['id']}"
         result_df[prompt_col] = [
             f"{prompt_text} \n" +
-            " ".join([f"{col}: {row[col]}\n" for col in test_cases_df.columns if pd.notna(row[col])]) +
-            f" {rules}"
+            " ".join([f"{col}: {row[col]}\n" for col in test_cases_df.columns if pd.notna(row[col])])
             for _, row in test_cases_df.iterrows()
         ]
     return pd.concat([case_ids, result_df], axis=1)
+
+def add_answering_rules(prompts: pd.DataFrame):
+    rules = """Com base nessas informações, qual é a cor de atendimento do paciente?
+ Não utilize emojis ou outros caracteres na resposta e escreva a explicação em texto corrido.
+ Responda no formato json: {"resposta": "r", "explicacao": "e"}"""
+ 
+    for col in prompts.columns[1:]:
+        prompts[col] = prompts[col].astype(str) + "\n" + rules
+    
+    return prompts
