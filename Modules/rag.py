@@ -27,6 +27,22 @@ import faiss
 import numpy as np
 
 class rag_agent:
+
+    """
+        RAG Agent for enhancing queries with relevant document references from a PDF.
+
+        Attributes:
+            encoder (SentenceTransformer): Model for encoding text into embeddings.
+            chunks (list): List of text chunks extracted from the PDF.
+            index_base (faiss.IndexFlatL2): FAISS index for efficient similarity search.
+    
+        Methods:
+            _pdf_to_text_chunks(pdf_path, chunk_size): Extracts and chunks text from the PDF.
+            rebuild_index_base(text_chunks): Builds the FAISS index from text chunks.
+            _retrieve_docs(query, top_k): Retrieves top_k relevant document indices for a given query.
+            improve_query(query): Enhances the query by appending relevant document texts.
+    
+    """
     
     def __init__(self, encoder_model_name='all-MiniLM-L6-v2', pdf_path: str=None):
         self.encoder = SentenceTransformer(encoder_model_name)
@@ -63,6 +79,6 @@ class rag_agent:
     
     def improve_query(self, query: str):
         documents = self._retrieve_docs(query, 3)
-        new_query = query + "\nDocumentos Relevantes:\n" + "\n".join(self.chunks[i] for i in documents)
+        new_query = query + "\nDocumentos Relevantes do protocolo:\n" + "\n".join(self.chunks[i] for i in documents)
         return new_query
 
