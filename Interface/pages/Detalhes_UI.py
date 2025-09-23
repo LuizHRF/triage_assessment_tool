@@ -4,9 +4,12 @@ st.title("DETALHAMENTO DOS RESULTADOS")
 
 if 'model_results' in st.session_state:
     st.subheader("Divisão por modelo")
-    final_statistics = st.session_state['final_statistics']
-    model_results = st.session_state['model_results']
-    correct_answers = st.session_state['correct_answers']
+    try:
+        final_statistics = st.session_state['final_statistics']
+        model_results = st.session_state['model_results']
+        correct_answers = st.session_state['correct_answers']
+    except KeyError:
+        st.error("Nenhum resultado disponível.")
 
     if final_statistics is not None and model_results is not None:
 
@@ -34,5 +37,5 @@ if 'model_results' in st.session_state:
                             just = m.get_an_explanation(current_prompt, ids[k], modas[k])
                             st.write(f"Caso {ids[k]}: \n{just}")
 
-    else:
-        st.write("Nenhum resultado disponível.")
+else:
+    st.error("Nenhum resultado disponível.")

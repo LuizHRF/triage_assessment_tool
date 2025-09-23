@@ -29,22 +29,22 @@ def delete_prompt_dialog(prompt_id):
         else:
             st.error("Nenhum prompt selecionado para deletar.")
 
-c = st.container(border=True)
-with c:
-    if prompts_disponiveis:
-        for prompt in prompts_disponiveis:
-            p_c = st.container(border=True)
-            with p_c:
 
-                c1, c2 = st.columns([8, 1])
+if prompts_disponiveis:
+    for prompt in prompts_disponiveis:
+        p_c = st.container(border=True)
+        with p_c:
 
-                c1.markdown(f"#### **{prompt[0]} - {prompt[1]}**")
-                c2.button(key=f'delete_prompt_{prompt[0]}', label="Deletar", on_click=delete_prompt_dialog, args=(prompt[0],),type='primary')
-                st.markdown(f"> {prompt[2]}")
-                st.markdown(f"> [Dados do paciente]")
-                st.markdown(f"*Criado em: {prompt[3]}*")
-    else:
-        st.write("Nenhum prompt cadastrado.")
+            c1, c2 = st.columns([16, 3])
+
+            c1.markdown(f"### **{prompt[0]} - {prompt[1]}**")
+            c2.button(key=f'delete_prompt_{prompt[0]}', label="Deletar", on_click=delete_prompt_dialog, args=(prompt[0],),type='primary', width="stretch", use_container_width=True, disabled=False)
+            st.markdown(f"> {prompt[2]}")
+            st.markdown(f"> [Dados do paciente]")
+            st.markdown(f"> [Regras de resposta]")
+            st.markdown(f"*Criado em: {prompt[3]}*")
+else:
+    st.write("Nenhum prompt cadastrado.")
 
 st.divider()
 

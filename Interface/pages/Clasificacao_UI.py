@@ -123,6 +123,8 @@ if start_button:
         test_cases_prompts = merge_information(prompt_interface=prompt_interface,
                                         test_cases_df=data,
                                         prompts_to_use=prompt[0])
+        
+        test_cases_prompts = add_answering_rules(test_cases_prompts)
 
         query_models.progress_callback = my_progress_callback
 
@@ -139,6 +141,7 @@ if start_button:
 
     st.session_state['final_statistics'] = final_statistics
     st.session_state['model_results'] = model_results
+    st.session_state['prompts_utilizados'] = test_cases_prompts
     st.session_state['has_results'] = True
 
 if st.session_state['has_results'] and start_button == False:

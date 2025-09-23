@@ -46,16 +46,16 @@ def add_answering_rules(prompts: pd.DataFrame):
             pd.DataFrame: DataFrame with updated prompts including answering rules.
     """
 
-    rules = """\nCom base nessas informações, qual é a cor de atendimento do paciente?
- Não utilize emojis ou outros caracteres na resposta e escreva a explicação em texto corrido.
- Responda no formato json: {"resposta": "r", "explicacao": "e"}"""
-    
-    vrules = """\nCom base nessas informacoes, qual e a cor de atendimento do paciente?
+#     rules = """\nCom base nessas informacoes, qual e a cor de atendimento do paciente?
+# Nao utilize emojis ou outros caracteres na resposta e escreva a explicacao em texto corrido.
+# Responda no formato json: {"resposta": "r", "explicacao": "e"}"""
+
+    rules = """\nCom base nessas informacoes, qual e a cor de atendimento do paciente?
 Nao utilize emojis ou outros caracteres na resposta e escreva a explicacao em texto corrido.
-Responda no formato json: {"resposta": "r", "explicacao": "e"}"""
+Responda no formato json, com as chaves "resposta" e "explicacao"."""
  
     for col in prompts.columns[1:]:
-        prompts[col] = prompts[col].astype(str) + "\n" + vrules
+        prompts[col] = prompts[col].astype(str) + "\n" + rules
 
     return prompts
 
