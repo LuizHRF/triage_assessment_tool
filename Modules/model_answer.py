@@ -77,7 +77,8 @@ class modelAnswer:
         for i in range(self.prompts_used):
             prompt_answers = results.iloc[:, i*self.validation:i*self.validation+self.validation]
             prompt_name = prompt_answers.columns[0][:-4]
-            prompt_answers[f"{prompt_name}(moda)"] = prompt_answers.mode(axis=1)[0]
+            #prompt_answers[f"{prompt_name}(moda)"] = prompt_answers.mode(axis=1)[0]
+            prompt_answers.loc[:, f"{prompt_name}(moda)"] = prompt_answers.mode(axis=1)[0]
             ids = pd.concat([ids, prompt_answers[f"{prompt_name}(moda)"]], axis=1)
             results_mode= pd.concat([ids["ID"], prompt_answers], axis=1)
 
@@ -88,6 +89,7 @@ class modelAnswer:
         return ids, prompt_results
     
     def get_cases_responses_with_mode(self):
+
         a = self.build_responses_df()
         b, c = self.get_case_responses()
         return pd.concat([a.iloc[:, 0], b.iloc[:, 1:], a.iloc[:, 1:]], axis=1)

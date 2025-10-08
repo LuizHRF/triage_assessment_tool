@@ -39,7 +39,7 @@ Esta versão incial da aplicação suporta apenas LLMs rodando localmente atrav�
 
 ## Como Usar
 
-1. **Faça upload dos dados dos pacientes**: Importe um arquivo CSV contendo as informações dos pacientes.
+1. **Faça upload dos dados dos pacientes**: Importe um arquivo CSV contendo as informações dos pacientes (No formato padronizado).
 2. **Selecione os parâmetros**: Escolha as configurações desejadas para sua avaliação.
 3. **Execute a função principal**: Inicie o processo de avaliação.
 4. **Gerencie os prompts**: Visualize os prompts registrados ou crie novos conforme necessário.

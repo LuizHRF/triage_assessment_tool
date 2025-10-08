@@ -2,6 +2,7 @@ import ollama
 import pandas as pd
 import json
 from Modules.model_answer import modelAnswer
+import re
 
 #Considerar usar o ollama.create(model='example', from_='gemma3', system="You are Mario from Super Mario Bros.")
 
@@ -11,6 +12,26 @@ def get_ollama_models():
         for model in i[1]:
             models.append(model.model)
     return models
+
+def fix_response(response: str) -> str:
+
+    """
+        Attempts to fix common JSON formatting issues and other inconsistencies in the response string.
+    Args:
+        response (str): The raw response string from the model.
+    Returns:
+        str: The corrected response string.
+    """
+
+    # Remove Markdown code blocks
+    text = response.strip()
+
+    # Expressão para capturar conteúdo entre ```json ... ``` ou simples ```
+    match = re.search(r"```(?:json)?\s*(.*?)\s*```", text, re.DOTALL)
+    if match:
+        text = match.group(1).strip()
+
+    return text
 
 def query_models(prompts: pd.DataFrame, 
                  validation: int = 1, 
@@ -58,16 +79,21 @@ def query_models(prompts: pd.DataFrame,
                         ]
                     )
                     response = response["message"]["content"]
+
+                    response = fix_response(response)
+
+                    if verbose > 3:
+                        print("\t\tResponse:", response)
                     update_progress_bar()
                     try:
                         json_response = json.loads(response)
-                        if verbose > 3:
+                        if verbose > 2:
                             print(json_response)
                         result = json_response.get('resposta', '')
                         explanation = json_response.get('explicacao', '')
                         case_answers.append({"answer": result, "explanation": explanation})
                     except json.JSONDecodeError:
-                        if verbose > 3:
+                        if verbose > 2:
                             print("\t\t\tFailed to decode JSON")
                         case_answers.append({"answer": "Failed JSON", "explanation": "Failed json"})
                 p[prompt].update({current_id: case_answers})

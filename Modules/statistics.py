@@ -6,7 +6,7 @@ from sklearn.metrics import confusion_matrix, precision_score, recall_score, f1_
 from Modules.model_answer import modelAnswer
 from statsmodels.stats.contingency_tables import mcnemar
 
-def calculate_accuracy(model_answers: list[modelAnswer], correct_df: pd.DataFrame) -> pd.DataFrame:
+def calculate_metrics(model_answers: list[modelAnswer], correct_df: pd.DataFrame) -> pd.DataFrame:
 	
 	accuracy_results = []
 

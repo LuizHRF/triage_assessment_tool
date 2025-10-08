@@ -52,6 +52,7 @@ def add_answering_rules(prompts: pd.DataFrame):
 
     rules = """\nCom base nessas informacoes, qual e a cor de atendimento do paciente?
 Nao utilize emojis ou outros caracteres na resposta e escreva a explicacao em texto corrido.
+Responda **apenas** com JSON puro, sem markdown, sem texto antes ou depois. Exemplo de saída esperada: {"resposta":"...", "explicacao":"..."}
 Responda no formato json, com as chaves "resposta" e "explicacao"."""
  
     for col in prompts.columns[1:]:

@@ -73,7 +73,7 @@ with col1:
         modelos.extend(get_ollama_models())
     except Exception as e:
         st.error(f"Erro ao obter modelos: {e}")
-    modelo = st.selectbox("Selecione o modelo", options=modelos, disabled=st.session_state.get("lock_inputs", False), help="Selecione o LLM a ser utilizado nos testes.")
+    modelo = st.selectbox("Selecione o modelo", options=modelos,  help="Selecione o LLM a ser utilizado nos testes. Apenas os modelos instalados no Ollama local podem ser utilizados.  ")
 
 #---------------------------------------------------------------------
 
@@ -82,17 +82,17 @@ with col2:
     prompts_db = prompt_interface.read_all()
     for x in prompts_db:
         prompts.append((x[0], x[1]))
-    prompt = st.selectbox("Selecione o prompt", options=prompts, format_func= lambda p: p[1], disabled=st.session_state.get("lock_inputs", False), help="Selecione o prompt a ser utilizado nos testes.")
+    prompt = st.selectbox("Selecione o prompt", options=prompts, format_func= lambda p: f"{p[0]}  |  {p[1]}",  help="Selecione o prompt a ser utilizado nos testes.")
 
 #---------------------------------------------------------------------
 
 with col3:
-        validation_n = st.number_input("Número de validação", min_value=1, value=1, max_value=20, disabled=st.session_state.get("lock_inputs", False), help="Selecione o número de validação cruzada para os testes. Isto é, quantas vezes cada caso deve ser testado (A 'moda' das respostas será considerada a resposta final).")
+        validation_n = st.number_input("Número de validação", min_value=1, value=1, max_value=20,  help=f"Selecione o número de validação cruzada para os testes. \nIsto é, quantas vezes cada prompt deve ser testado (a 'moda' das respostas será considerada a resposta final).\n Utilize, idealmete, valores ímpares.")
 
 #=====================================================================
 
 if data is not None:
-    slices = st.slider("Selecione o intervalo de linhas", 0, len(data) - 1, (0, len(data) - 1), disabled=st.session_state.get("lock_inputs", False), help="Selecione o intervalo de linhas da tabela de informações dos pacientes para processar. Útil para testar com um subconjunto dos dados.")
+    slices = st.slider("Selecione o intervalo de linhas", 0, len(data) - 1, (0, len(data) - 1),  help="Selecione o intervalo de linhas da tabela de informações dos pacientes para processar. Útil para testar com um subconjunto dos dados.")
 #---------------------------------------------------------------------
 
 model_results = None
@@ -134,7 +134,8 @@ if start_button:
                                     verbose=4 
                                     )
 
-        final_statistics = calculate_accuracy(model_results, correct_answers)
+        final_statistics = calculate_metrics(model_results, correct_answers)
+        save_results_to_csv(model_results, correct_answers=correct_answers)
 
     st.header("Estatísticas Finais:")
     st.dataframe(final_statistics)
