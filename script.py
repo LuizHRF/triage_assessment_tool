@@ -1,7 +1,7 @@
-
 import pandas as pd
-from Modules.table_processing import process_csv_table, save_results_to_csv
+from Modules.   table_processing import process_csv_table, save_results_to_csv
 from Modules.querie_exec import query_models
+import argparse
 
 #@override to avoid using psql
 def merge_information(prompts: pd.DataFrame, 
@@ -46,7 +46,17 @@ Responda no formato json, com as chaves "resposta" e "explicacao"."""
         prompts[col] = prompts[col].astype(str) + "\n" + rules
 
     return prompts
-data = pd.read_csv("extras/test_cases.csv")
+
+# Argument parsing
+parser = argparse.ArgumentParser(description="Run the triage assessment tool.")
+parser.add_argument("--data", type=str, default="extras/test_cases.csv", help="Path to the test cases CSV file.")
+parser.add_argument("--model", type=str, default="Todos", help="Model to use for querying.")
+parser.add_argument("--validation", type=int, default=1, help="Validation level.")
+parser.add_argument("--verbose", type=int, default=3, help="Verbosity level.")
+args = parser.parse_args()
+
+# Use parsed arguments
+data = pd.read_csv(args.data)
 info, correct_answers = process_csv_table(data, slices=(2, 6))
 
 prompts = pd.DataFrame([
@@ -68,9 +78,9 @@ test_cases_prompts = merge_information(prompts, info)
 test_cases_prompts = add_answering_rules(test_cases_prompts)
 
 model_results = query_models(test_cases_prompts, 
-                       validation=1, 
-                       model="Todos",
-                       verbose=3
+                       validation=args.validation, 
+                       model=args.model,
+                       verbose=args.verbose
                        )
 
 save_results_to_csv(model_results, correct_answers=correct_answers)
