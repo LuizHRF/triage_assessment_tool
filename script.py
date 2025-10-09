@@ -1,7 +1,6 @@
 
 import pandas as pd
 from Modules.table_processing import process_csv_table, save_results_to_csv
-from Modules.prompt_creation import add_answering_rules
 from Modules.querie_exec import query_models
 
 #@override to avoid using psql
@@ -24,6 +23,29 @@ def merge_information(prompts: pd.DataFrame,
         ]
     return pd.concat([case_ids, result_df], axis=1)
 
+def add_answering_rules(prompts: pd.DataFrame):
+    
+    """
+        Adds answering rules to each prompt in the DataFrame.
+        Args:
+            prompts (pd.DataFrame): DataFrame containing prompts.
+        Returns:
+            pd.DataFrame: DataFrame with updated prompts including answering rules.
+    """
+
+#     rules = """\nCom base nessas informacoes, qual e a cor de atendimento do paciente?
+# Nao utilize emojis ou outros caracteres na resposta e escreva a explicacao em texto corrido.
+# Responda no formato json: {"resposta": "r", "explicacao": "e"}"""
+
+    rules = """\nCom base nessas informacoes, qual e a cor de atendimento do paciente?
+Nao utilize emojis ou outros caracteres na resposta e escreva a explicacao em texto corrido.
+Responda **apenas** com JSON puro, sem markdown, sem texto antes ou depois. Exemplo de saída esperada: {"resposta":"...", "explicacao":"..."}
+Responda no formato json, com as chaves "resposta" e "explicacao"."""
+ 
+    for col in prompts.columns[1:]:
+        prompts[col] = prompts[col].astype(str) + "\n" + rules
+
+    return prompts
 data = pd.read_csv("extras/test_cases.csv")
 info, correct_answers = process_csv_table(data, slices=(2, 6))
 
